@@ -128,13 +128,30 @@
         .die::after {
             content: '';
             position: absolute;
-            top: 7px;
-            left: 9px;
-            width: 14px;
-            height: 7px;
+            top: 6px;
+            left: 8px;
+            width: 13px;
+            height: 6px;
             background: rgba(255, 255, 255, 0.85);
             border-radius: 999px;
             transform: rotate(-25deg);
+            pointer-events: none;
+        }
+
+        /* 3x3 Pip Grid for D4 & D6 */
+        .die.pips {
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            gap: 2px;
+        }
+
+        .pip {
+            width: 11px;
+            height: 11px;
+            background: #1e1b4b;
+            border-radius: 50%;
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35);
         }
 
         @keyframes cartoonBounce {
@@ -265,7 +282,7 @@
             img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         })();
 
-        // 2. Dice Rolling Logic
+        // 2. Dice Rolling Logic with Dot Pips
         const tray = document.getElementById('tray');
         const totalEl = document.getElementById('total');
         const countSelect = document.getElementById('count');
@@ -274,6 +291,32 @@
         const shakeStatus = document.getElementById('shakeStatus');
 
         const colors = ['#ff7eb3', '#7afcff', '#feff9c', '#ff65a3', '#a78bfa', '#6ee7b7', '#fda4af'];
+
+        // 3x3 grid indices (0 to 8) for standard pip layouts
+        const pipLayouts = {
+            1:,
+            2:,
+            3:,
+            4:,
+            5:,
+            6: [0, 2, 3, 5, 6, 8]
+        };
+
+        function renderDieFace(die, value, sides) {
+            if (sides <= 6 && pipLayouts[value]) {
+                die.classList.add('pips');
+                const activeCells = pipLayouts[value];
+                for (let cell = 0; cell < 9; cell++) {
+                    const slot = document.createElement('span');
+                    if (activeCells.includes(cell)) {
+                        slot.className = 'pip';
+                    }
+                    die.appendChild(slot);
+                }
+            } else {
+                die.textContent = value;
+            }
+        }
 
         function rollDice() {
             const count = parseInt(countSelect.value, 10) || 1;
@@ -288,39 +331,32 @@
 
                 const die = document.createElement('div');
                 die.className = 'die pop';
-                die.textContent = value;
+                renderDieFace(die, value, sides);
                 die.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                die.style.setProperty('--tilt', `${Math.floor(Math.random() * 14) - 7}deg`);
-                die.style.animationDelay = `${i * 0.04}s`;
+                die.style.setProperty('--tilt', ${ Math.floor(Math.random() * 14) - 7 }deg);
+                die.style.animationDelay = ${ i * 0.04 } s;
                 tray.appendChild(die);
             }
-
             totalEl.textContent = sum;
         }
-
         // 3. Shake-to-Roll with Automatic iOS Permission Prompt
         let shakeEnabled = false;
         let lastRollTime = 0;
         const SHAKE_THRESHOLD = 19;
         const SHAKE_COOLDOWN = 750;
-
         function handleMotion(event) {
             const acc = event.acceleration || event.accelerationIncludingGravity;
             if (!acc) return;
-
             const baseline = event.acceleration ? 0 : 9.8;
             const magnitude = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2) - baseline;
-
             const now = Date.now();
             if (magnitude > SHAKE_THRESHOLD && now - lastRollTime > SHAKE_COOLDOWN) {
                 lastRollTime = now;
                 rollDice();
             }
         }
-
         async function enableShakeToRoll() {
             if (shakeEnabled) return;
-
             if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                 try {
                     const response = await DeviceMotionEvent.requestPermission();
@@ -360,7 +396,10 @@
                 navigator.serviceWorker.register('./sw.js');
             });
         }
+
+
     </script>
+
 </body>
 
 </html>
