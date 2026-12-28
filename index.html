@@ -144,12 +144,6 @@
     .die.pop {
       animation: cartoonBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
-    .footer-row {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.75rem;
-    }
     .total-box {
       display: inline-block;
       background: #c084fc;
@@ -166,19 +160,6 @@
       text-shadow: 2px 2px 0 #1e1b4b;
       font-size: 1.7rem;
       margin-left: 0.35rem;
-    }
-    .shake-badge {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #1e1b4b;
-      background: #fef08a;
-      border: 2.5px solid #1e1b4b;
-      border-radius: 999px;
-      padding: 0.3rem 0.85rem;
-      cursor: pointer;
-    }
-    .shake-badge.active {
-      background: #bbf7d0;
     }
   </style>
 </head>
@@ -212,10 +193,7 @@
       <button id="rollBtn">THROW!</button>
     </div>
     <div class="tray" id="tray"></div>
-    <div class="footer-row">
-      <div class="total-box">TOTAL: <span id="total">0</span></div>
-      <div id="shakeStatus" class="shake-badge">📱 Tap THROW to enable Shake-to-Roll</div>
-    </div>
+    <div class="total-box">TOTAL: <span id="total">0</span></div>
   </div>
 
   <script>
@@ -251,7 +229,6 @@
     const countSelect = document.getElementById('count');
     const sidesSelect = document.getElementById('sides');
     const rollBtn = document.getElementById('rollBtn');
-    const shakeStatus = document.getElementById('shakeStatus');
 
     const colors = ['#ff7eb3', '#7afcff', '#feff9c', '#ff65a3', '#a78bfa', '#6ee7b7', '#fda4af'];
 
@@ -304,70 +281,17 @@
       totalEl.textContent = sum;
     }
 
-    // 3. Shake-to-Roll with Automatic iOS Permission Prompt
-    let shakeEnabled = false;
-    let lastRollTime = 0;
-    const SHAKE_THRESHOLD = 19;
-    const SHAKE_COOLDOWN = 750;
-
-    function handleMotion(event) {
-      const acc = event.acceleration || event.accelerationIncludingGravity;
-      if (!acc) return;
-
-      const baseline = event.acceleration ? 0 : 9.8;
-      const magnitude = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2) - baseline;
-
-      const now = Date.now();
-      if (magnitude > SHAKE_THRESHOLD && now - lastRollTime > SHAKE_COOLDOWN) {
-        lastRollTime = now;
-        rollDice();
-      }
-    }
-
-    async function enableShakeToRoll() {
-      if (shakeEnabled) return;
-
-      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        try {
-          const response = await DeviceMotionEvent.requestPermission();
-          if (response === 'granted') {
-            window.addEventListener('devicemotion', handleMotion);
-            shakeEnabled = true;
-            shakeStatus.textContent = '📳 Shake iPhone to Roll!';
-            shakeStatus.classList.add('active');
-          } else {
-            shakeStatus.textContent = '🚫 Motion access denied (reopen app to retry)';
-          }
-        } catch (err) {
-          console.warn('Motion permission error:', err);
-        }
-      } else if ('DeviceMotionEvent' in window) {
-        window.addEventListener('devicemotion', handleMotion);
-        shakeEnabled = true;
-        shakeStatus.textContent = '📳 Shake Device to Roll!';
-        shakeStatus.classList.add('active');
-      } else {
-        shakeStatus.style.display = 'none';
-      }
-    }
-
-    rollBtn.addEventListener('click', () => {
-      enableShakeToRoll();
-      rollDice();
-    });
-    shakeStatus.addEventListener('click', enableShakeToRoll);
-
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
-      enableShakeToRoll();
-    }
+    rollBtn.addEventListener('click', rollDice);
 
     // Initial roll on load
     rollDice();
 
-    // 4. Register Service Worker for Offline PWA Support
+    // 3. Register Service Worker for Offline PWA Support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => reg.update())
+          .catch((err) => console.error('SW registration failed:', err));
       });
     }
   </script>
