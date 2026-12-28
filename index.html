@@ -1,264 +1,227 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Roll 'Em! Dice</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Roll 'Em! Dice</title>
 
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#fde047" />
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#fde047" />
 
-    <!-- iOS Specific PWA Meta Tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Roll 'Em!" />
-    <link id="apple-icon" rel="apple-touch-icon" href="" />
+  <!-- iOS Specific PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Roll 'Em!" />
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
 
-    <!-- Inline SVG Favicon -->
-    <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23fde047'/%3E%3Cg transform='rotate(-8 256 256)'%3E%3Crect x='96' y='108' width='320' height='320' rx='64' fill='%231e1b4b'/%3E%3Crect x='96' y='88' width='320' height='320' rx='64' fill='%23ff7eb3' stroke='%231e1b4b' stroke-width='20'/%3E%3Cellipse cx='165' cy='140' rx='36' ry='16' transform='rotate(-25 165 140)' fill='%23ffffff' opacity='0.85'/%3E%3Ccircle cx='176' cy='168' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='336' cy='168' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='256' cy='248' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='176' cy='328' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='336' cy='328' r='26' fill='%231e1b4b'/%3E%3C/g%3E%3C/svg%3E" />
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23fde047'/%3E%3Cg transform='rotate(-8 256 256)'%3E%3Crect x='96' y='108' width='320' height='320' rx='64' fill='%231e1b4b'/%3E%3Crect x='96' y='88' width='320' height='320' rx='64' fill='%23ff7eb3' stroke='%231e1b4b' stroke-width='20'/%3E%3Cellipse cx='165' cy='140' rx='36' ry='16' transform='rotate(-25 165 140)' fill='%23ffffff' opacity='0.85'/%3E%3Ccircle cx='176' cy='168' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='336' cy='168' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='256' cy='248' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='176' cy='328' r='26' fill='%231e1b4b'/%3E%3Ccircle cx='336' cy='328' r='26' fill='%231e1b4b'/%3E%3C/g%3E%3C/svg%3E" />
 
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: 'Fredoka', 'Arial Rounded MT Bold', 'Comic Sans MS', cursive, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100dvh;
-            display: grid;
-            place-items: center;
-            background-color: #fde047;
-            background-image: radial-gradient(#facc15 3px, transparent 3px);
-            background-size: 24px 24px;
-            padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
-            user-select: none;
-        }
-
-        .app {
-            width: 100%;
-            max-width: 460px;
-            background: #ffffff;
-            padding: 1.75rem;
-            border-radius: 28px;
-            border: 5px solid #1e1b4b;
-            box-shadow: 0 12px 0 #1e1b4b;
-            text-align: center;
-        }
-
-        h1 {
-            margin: 0 0 1.25rem;
-            font-size: 2.1rem;
-            color: #ff477e;
-            text-shadow: 3px 3px 0 #1e1b4b;
-            -webkit-text-stroke: 1.5px #1e1b4b;
-            letter-spacing: 1px;
-        }
-
-        .controls {
-            display: flex;
-            gap: 0.65rem;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        select,
-        button {
-            padding: 0.65rem 1rem;
-            border-radius: 16px;
-            border: 4px solid #1e1b4b;
-            font-size: 1.15rem;
-            font-weight: 700;
-            box-shadow: 0 5px 0 #1e1b4b;
-            outline: none;
-        }
-
-        select {
-            background: #e0f2fe;
-            color: #1e1b4b;
-            cursor: pointer;
-        }
-
-        button {
-            background: #4ade80;
-            color: #1e1b4b;
-            cursor: pointer;
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-
-        button:active {
-            transform: translateY(5px);
-            box-shadow: 0 0 0 #1e1b4b;
-        }
-
-        .tray {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.9rem;
-            justify-content: center;
-            min-height: 120px;
-            align-items: center;
-            background: #f8fafc;
-            border: 4px dashed #cbd5e1;
-            border-radius: 20px;
-            padding: 1.25rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .die {
-            width: 68px;
-            height: 68px;
-            color: #1e1b4b;
-            border: 4px solid #1e1b4b;
-            border-radius: 18px;
-            display: grid;
-            place-items: center;
-            font-size: 1.8rem;
-            font-weight: 700;
-            box-shadow: 0 6px 0 #1e1b4b, inset -5px -5px 0 rgba(0, 0, 0, 0.12), inset 5px 5px 0 rgba(255, 255, 255, 0.5);
-            position: relative;
-        }
-
-        .die::after {
-            content: '';
-            position: absolute;
-            top: 6px;
-            left: 8px;
-            width: 13px;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.85);
-            border-radius: 999px;
-            transform: rotate(-25deg);
-            pointer-events: none;
-        }
-
-        /* 3x3 Pip Grid for D4 & D6 */
-        .die.pips {
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            padding: 10px;
-            gap: 2px;
-        }
-
-        .pip {
-            width: 11px;
-            height: 11px;
-            background: #1e1b4b;
-            border-radius: 50%;
-            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35);
-        }
-
-        @keyframes cartoonBounce {
-            0% {
-                transform: scale(0.4) rotate(-25deg) translateY(-20px);
-            }
-
-            55% {
-                transform: scale(1.18) rotate(12deg) translateY(4px);
-            }
-
-            80% {
-                transform: scale(0.95) rotate(-6deg);
-            }
-
-            100% {
-                transform: scale(1) rotate(var(--tilt, 0deg));
-            }
-        }
-
-        .die.pop {
-            animation: cartoonBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        .footer-row {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .total-box {
-            display: inline-block;
-            background: #c084fc;
-            color: #1e1b4b;
-            padding: 0.5rem 1.5rem;
-            border-radius: 999px;
-            border: 4px solid #1e1b4b;
-            box-shadow: 0 5px 0 #1e1b4b;
-            font-size: 1.3rem;
-            font-weight: 700;
-        }
-
-        .total-box span {
-            color: #ffffff;
-            text-shadow: 2px 2px 0 #1e1b4b;
-            font-size: 1.7rem;
-            margin-left: 0.35rem;
-        }
-
-        .shake-badge {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #1e1b4b;
-            background: #fef08a;
-            border: 2.5px solid #1e1b4b;
-            border-radius: 999px;
-            padding: 0.3rem 0.85rem;
-            cursor: pointer;
-        }
-
-        .shake-badge.active {
-            background: #bbf7d0;
-        }
-    </style>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Fredoka', 'Arial Rounded MT Bold', 'Comic Sans MS', cursive, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background-color: #fde047;
+      background-image: radial-gradient(#facc15 3px, transparent 3px);
+      background-size: 24px 24px;
+      padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
+      user-select: none;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      padding: 1.75rem;
+      border-radius: 28px;
+      border: 5px solid #1e1b4b;
+      box-shadow: 0 12px 0 #1e1b4b;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 1.25rem;
+      font-size: 2.1rem;
+      color: #ff477e;
+      text-shadow: 3px 3px 0 #1e1b4b;
+      -webkit-text-stroke: 1.5px #1e1b4b;
+      letter-spacing: 1px;
+    }
+    .controls {
+      display: flex;
+      gap: 0.65rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    select, button {
+      padding: 0.65rem 1rem;
+      border-radius: 16px;
+      border: 4px solid #1e1b4b;
+      font-size: 1.15rem;
+      font-weight: 700;
+      box-shadow: 0 5px 0 #1e1b4b;
+      outline: none;
+    }
+    select {
+      background: #e0f2fe;
+      color: #1e1b4b;
+      cursor: pointer;
+    }
+    button {
+      background: #4ade80;
+      color: #1e1b4b;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    button:active {
+      transform: translateY(5px);
+      box-shadow: 0 0 0 #1e1b4b;
+    }
+    .tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      justify-content: center;
+      min-height: 120px;
+      align-items: center;
+      background: #f8fafc;
+      border: 4px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .die {
+      width: 68px;
+      height: 68px;
+      color: #1e1b4b;
+      border: 4px solid #1e1b4b;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      box-shadow: 0 6px 0 #1e1b4b, inset -5px -5px 0 rgba(0, 0, 0, 0.12), inset 5px 5px 0 rgba(255, 255, 255, 0.5);
+      position: relative;
+    }
+    .die::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      width: 13px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      transform: rotate(-25deg);
+      pointer-events: none;
+    }
+    .die.pips {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      gap: 2px;
+    }
+    .pip {
+      width: 11px;
+      height: 11px;
+      background: #1e1b4b;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    @keyframes cartoonBounce {
+      0%   { transform: scale(0.4) rotate(-25deg) translateY(-20px); }
+      55%  { transform: scale(1.18) rotate(12deg) translateY(4px); }
+      80%  { transform: scale(0.95) rotate(-6deg); }
+      100% { transform: scale(1) rotate(var(--tilt, 0deg)); }
+    }
+    .die.pop {
+      animation: cartoonBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .footer-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .total-box {
+      display: inline-block;
+      background: #c084fc;
+      color: #1e1b4b;
+      padding: 0.5rem 1.5rem;
+      border-radius: 999px;
+      border: 4px solid #1e1b4b;
+      box-shadow: 0 5px 0 #1e1b4b;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .total-box span {
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #1e1b4b;
+      font-size: 1.7rem;
+      margin-left: 0.35rem;
+    }
+    .shake-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e1b4b;
+      background: #fef08a;
+      border: 2.5px solid #1e1b4b;
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      cursor: pointer;
+    }
+    .shake-badge.active {
+      background: #bbf7d0;
+    }
+  </style>
 </head>
-
 <body>
-    <div class="app">
-        <h1>🎲 ROLL 'EM!</h1>
-        <div class="controls">
-            <select id="count" aria-label="Number of dice">
-                <option value="1" selected>1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">11</option>
-                <option value="12">12</option>
-            </select>
-            <select id="sides" aria-label="Dice type">
-                <option value="4">D4</option>
-                <option value="6" selected>D6</option>
-                <option value="8">D8</option>
-                <option value="10">D10</option>
-                <option value="12">D12</option>
-                <option value="20">D20</option>
-                <option value="100">D100</option>
-            </select>
-            <button id="rollBtn">THROW!</button>
-        </div>
-        <div class="tray" id="tray"></div>
-        <div class="footer-row">
-            <div class="total-box">TOTAL: <span id="total">0</span></div>
-            <div id="shakeStatus" class="shake-badge">📱 Tap THROW to enable Shake-to-Roll</div>
-        </div>
+  <div class="app">
+    <h1>🎲 ROLL 'EM!</h1>
+    <div class="controls">
+      <select id="count" aria-label="Number of dice">
+        <option value="1" selected>1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+      </select>
+      <select id="sides" aria-label="Dice type">
+        <option value="4">D4</option>
+        <option value="6" selected>D6</option>
+        <option value="8">D8</option>
+        <option value="10">D10</option>
+        <option value="12">D12</option>
+        <option value="20">D20</option>
+        <option value="100">D100</option>
+      </select>
+      <button id="rollBtn">THROW!</button>
     </div>
+    <div class="tray" id="tray"></div>
+    <div class="footer-row">
+      <div class="total-box">TOTAL: <span id="total">0</span></div>
+      <div id="shakeStatus" class="shake-badge">📱 Tap THROW to enable Shake-to-Roll</div>
+    </div>
+  </div>
 
-    <script>
-        // 1. Generate 180x180 PNG from inline SVG for iOS Home Screen
-        (function generateAppleTouchIcon() {
-            const svg = `<svg xmlns="http://w3.org" width="180" height="180" viewBox="0 0 512 512">
+  <script>
+    // 1. Generate 180x180 PNG from inline SVG for iOS Home Screen
+    (function generateAppleTouchIcon() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 512 512">
         <rect width="512" height="512" fill="#fde047"/>
         <g transform="rotate(-8 256 256)">
           <rect x="96" y="108" width="320" height="320" rx="64" fill="#1e1b4b"/>
@@ -271,135 +234,142 @@
           <circle cx="336" cy="328" r="26" fill="#1e1b4b"/>
         </g>
       </svg>`;
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = 180;
-                canvas.height = 180;
-                canvas.getContext('2d').drawImage(img, 0, 0);
-                document.getElementById('apple-icon').href = canvas.toDataURL('image/png');
-            };
-            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-        })();
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        document.getElementById('apple-icon').href = canvas.toDataURL('image/png');
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    })();
 
-        // 2. Dice Rolling Logic with Dot Pips
-        const tray = document.getElementById('tray');
-        const totalEl = document.getElementById('total');
-        const countSelect = document.getElementById('count');
-        const sidesSelect = document.getElementById('sides');
-        const rollBtn = document.getElementById('rollBtn');
-        const shakeStatus = document.getElementById('shakeStatus');
+    // 2. Dice Rolling Logic with Dot Pips
+    const tray = document.getElementById('tray');
+    const totalEl = document.getElementById('total');
+    const countSelect = document.getElementById('count');
+    const sidesSelect = document.getElementById('sides');
+    const rollBtn = document.getElementById('rollBtn');
+    const shakeStatus = document.getElementById('shakeStatus');
 
-        const colors = ['#ff7eb3', '#7afcff', '#feff9c', '#ff65a3', '#a78bfa', '#6ee7b7', '#fda4af'];
+    const colors = ['#ff7eb3', '#7afcff', '#feff9c', '#ff65a3', '#a78bfa', '#6ee7b7', '#fda4af'];
 
-        // 3x3 grid indices (0 to 8) for standard pip layouts
-        const pipLayouts = {
-            1:,
-            2:,
-            3:,
-            4:,
-            5:,
-            6: [0, 2, 3, 5, 6, 8]
-        };
+    // 3x3 grid indices (0 to 8) for standard pip layouts
+    const pipLayouts = {
+      1: [4],
+      2: [2, 6],
+      3: [2, 4, 6],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
 
-        function renderDieFace(die, value, sides) {
-            if (sides <= 6 && pipLayouts[value]) {
-                die.classList.add('pips');
-                const activeCells = pipLayouts[value];
-                for (let cell = 0; cell < 9; cell++) {
-                    const slot = document.createElement('span');
-                    if (activeCells.includes(cell)) {
-                        slot.className = 'pip';
-                    }
-                    die.appendChild(slot);
-                }
-            } else {
-                die.textContent = value;
-            }
+    function renderDieFace(die, value, sides) {
+      if (sides <= 6 && pipLayouts[value]) {
+        die.classList.add('pips');
+        const activeCells = pipLayouts[value];
+        for (let cell = 0; cell < 9; cell++) {
+          const slot = document.createElement('span');
+          if (activeCells.includes(cell)) {
+            slot.className = 'pip';
+          }
+          die.appendChild(slot);
         }
+      } else {
+        die.textContent = value;
+      }
+    }
 
-        function rollDice() {
-            const count = parseInt(countSelect.value, 10) || 1;
-            const sides = parseInt(sidesSelect.value, 10);
+    function rollDice() {
+      const count = parseInt(countSelect.value, 10) || 1;
+      const sides = parseInt(sidesSelect.value, 10);
 
-            tray.innerHTML = '';
-            let sum = 0;
+      tray.innerHTML = '';
+      let sum = 0;
 
-            for (let i = 0; i < count; i++) {
-                const value = Math.floor(Math.random() * sides) + 1;
-                sum += value;
+      for (let i = 0; i < count; i++) {
+        const value = Math.floor(Math.random() * sides) + 1;
+        sum += value;
 
-                const die = document.createElement('div');
-                die.className = 'die pop';
-                renderDieFace(die, value, sides);
-                die.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                die.style.setProperty('--tilt', ${ Math.floor(Math.random() * 14) - 7 }deg);
-                die.style.animationDelay = ${ i * 0.04 } s;
-                tray.appendChild(die);
-            }
-            totalEl.textContent = sum;
-        }
-        // 3. Shake-to-Roll with Automatic iOS Permission Prompt
-        let shakeEnabled = false;
-        let lastRollTime = 0;
-        const SHAKE_THRESHOLD = 19;
-        const SHAKE_COOLDOWN = 750;
-        function handleMotion(event) {
-            const acc = event.acceleration || event.accelerationIncludingGravity;
-            if (!acc) return;
-            const baseline = event.acceleration ? 0 : 9.8;
-            const magnitude = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2) - baseline;
-            const now = Date.now();
-            if (magnitude > SHAKE_THRESHOLD && now - lastRollTime > SHAKE_COOLDOWN) {
-                lastRollTime = now;
-                rollDice();
-            }
-        }
-        async function enableShakeToRoll() {
-            if (shakeEnabled) return;
-            if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                try {
-                    const response = await DeviceMotionEvent.requestPermission();
-                    if (response === 'granted') {
-                        window.addEventListener('devicemotion', handleMotion);
-                        shakeEnabled = true;
-                        shakeStatus.textContent = '📳 Shake iPhone to Roll!';
-                        shakeStatus.classList.add('active');
-                    } else {
-                        shakeStatus.textContent = '🚫 Motion access denied (reopen app to retry)';
-                    }
-                } catch (err) {
-                    console.warn('Motion permission error:', err);
-                }
-            } else if ('DeviceMotionEvent' in window) {
-                window.addEventListener('devicemotion', handleMotion);
-                shakeEnabled = true;
-                shakeStatus.textContent = '📳 Shake Device to Roll!';
-                shakeStatus.classList.add('active');
-            } else {
-                shakeStatus.style.display = 'none';
-            }
-        }
-        rollBtn.addEventListener('click', () => {
-            enableShakeToRoll();
-            rollDice();
-        });
-        shakeStatus.addEventListener('click', enableShakeToRoll);
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
-            enableShakeToRoll();
-        }
-        // Initial roll on load
+        const die = document.createElement('div');
+        die.className = 'die pop';
+        renderDieFace(die, value, sides);
+        die.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        die.style.setProperty('--tilt', `${Math.floor(Math.random() * 14) - 7}deg`);
+        die.style.animationDelay = `${i * 0.04}s`;
+        tray.appendChild(die);
+      }
+
+      totalEl.textContent = sum;
+    }
+
+    // 3. Shake-to-Roll with Automatic iOS Permission Prompt
+    let shakeEnabled = false;
+    let lastRollTime = 0;
+    const SHAKE_THRESHOLD = 19;
+    const SHAKE_COOLDOWN = 750;
+
+    function handleMotion(event) {
+      const acc = event.acceleration || event.accelerationIncludingGravity;
+      if (!acc) return;
+
+      const baseline = event.acceleration ? 0 : 9.8;
+      const magnitude = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2) - baseline;
+
+      const now = Date.now();
+      if (magnitude > SHAKE_THRESHOLD && now - lastRollTime > SHAKE_COOLDOWN) {
+        lastRollTime = now;
         rollDice();
-        // 4. Register Service Worker for Offline PWA Support
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js');
-            });
+      }
+    }
+
+    async function enableShakeToRoll() {
+      if (shakeEnabled) return;
+
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const response = await DeviceMotionEvent.requestPermission();
+          if (response === 'granted') {
+            window.addEventListener('devicemotion', handleMotion);
+            shakeEnabled = true;
+            shakeStatus.textContent = '📳 Shake iPhone to Roll!';
+            shakeStatus.classList.add('active');
+          } else {
+            shakeStatus.textContent = '🚫 Motion access denied (reopen app to retry)';
+          }
+        } catch (err) {
+          console.warn('Motion permission error:', err);
         }
+      } else if ('DeviceMotionEvent' in window) {
+        window.addEventListener('devicemotion', handleMotion);
+        shakeEnabled = true;
+        shakeStatus.textContent = '📳 Shake Device to Roll!';
+        shakeStatus.classList.add('active');
+      } else {
+        shakeStatus.style.display = 'none';
+      }
+    }
 
+    rollBtn.addEventListener('click', () => {
+      enableShakeToRoll();
+      rollDice();
+    });
+    shakeStatus.addEventListener('click', enableShakeToRoll);
 
-    </script>
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+      enableShakeToRoll();
+    }
 
+    // Initial roll on load
+    rollDice();
+
+    // 4. Register Service Worker for Offline PWA Support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
 </body>
-
 </html>
