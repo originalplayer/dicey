@@ -69,7 +69,6 @@
         }
 
         select,
-        input,
         button {
             padding: 0.65rem 1rem;
             border-radius: 16px;
@@ -80,15 +79,10 @@
             outline: none;
         }
 
-        input,
         select {
             background: #e0f2fe;
             color: #1e1b4b;
-        }
-
-        input {
-            width: 80px;
-            text-align: center;
+            cursor: pointer;
         }
 
         button {
@@ -212,7 +206,20 @@
     <div class="app">
         <h1>🎲 ROLL 'EM!</h1>
         <div class="controls">
-            <input type="number" id="count" value="3" min="1" max="12" aria-label="Number of dice" />
+            <select id="count" aria-label="Number of dice">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="3" selected>3×</option>
+                <option value="4">4×</option>
+                <option value="5">5×</option>
+                <option value="6">6×</option>
+                <option value="7">7×</option>
+                <option value="8">8×</option>
+                <option value="9">9×</option>
+                <option value="10">10×</option>
+                <option value="11">11×</option>
+                <option value="12">12×</option>
+            </select>
             <select id="sides" aria-label="Dice type">
                 <option value="4">D4</option>
                 <option value="6" selected>D6</option>
@@ -261,7 +268,7 @@
         // 2. Dice Rolling Logic
         const tray = document.getElementById('tray');
         const totalEl = document.getElementById('total');
-        const countInput = document.getElementById('count');
+        const countSelect = document.getElementById('count');
         const sidesSelect = document.getElementById('sides');
         const rollBtn = document.getElementById('rollBtn');
         const shakeStatus = document.getElementById('shakeStatus');
@@ -269,9 +276,8 @@
         const colors = ['#ff7eb3', '#7afcff', '#feff9c', '#ff65a3', '#a78bfa', '#6ee7b7', '#fda4af'];
 
         function rollDice() {
-            const count = Math.min(12, Math.max(1, parseInt(countInput.value, 10) || 1));
+            const count = parseInt(countSelect.value, 10) || 1;
             const sides = parseInt(sidesSelect.value, 10);
-            countInput.value = count;
 
             tray.innerHTML = '';
             let sum = 0;
