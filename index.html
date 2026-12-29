@@ -89,6 +89,7 @@
       padding: 1.25rem 1.25rem 2rem;
       cursor: pointer;
       transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
     }
     .tray:hover {
       background: #f1f5f9;
@@ -122,6 +123,7 @@
       font-weight: 700;
       box-shadow: 0 6px 0 #1e1b4b, inset -5px -5px 0 rgba(0, 0, 0, 0.12), inset 5px 5px 0 rgba(255, 255, 255, 0.5);
       position: relative;
+      will-change: transform;
     }
     .die::after {
       content: '';
@@ -148,14 +150,25 @@
       border-radius: 50%;
       box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35);
     }
-    @keyframes cartoonBounce {
-      0%   { transform: scale(0.4) rotate(-25deg) translateY(-20px); }
-      55%  { transform: scale(1.18) rotate(12deg) translateY(4px); }
-      80%  { transform: scale(0.95) rotate(-6deg); }
-      100% { transform: scale(1) rotate(var(--tilt, 0deg)); }
+    @keyframes cartoonTumble {
+      0% {
+        transform: translate(var(--start-x, 0px), -34px) rotate(var(--spin-start, -220deg)) scale(0.55);
+      }
+      38% {
+        transform: translate(calc(var(--start-x, 0px) * 0.35), 8px) rotate(calc(var(--spin-start, -220deg) * 0.35)) scale(1.12, 0.88);
+      }
+      62% {
+        transform: translate(0px, -16px) rotate(14deg) scale(0.94, 1.08);
+      }
+      82% {
+        transform: translate(0px, 3px) rotate(-6deg) scale(1.04, 0.97);
+      }
+      100% {
+        transform: translate(0px, 0px) rotate(var(--tilt, 0deg)) scale(1, 1);
+      }
     }
-    .die.pop {
-      animation: cartoonBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    .die.tumble {
+      animation: cartoonTumble 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .total-box {
       display: inline-block;
@@ -167,6 +180,10 @@
       box-shadow: 0 5px 0 #1e1b4b;
       font-size: 1.3rem;
       font-weight: 700;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .total-box.bump {
+      transform: scale(1.1);
     }
     .total-box span {
       color: #ffffff;
@@ -208,7 +225,7 @@
       <div class="tray" id="tray" role="button" tabindex="0" aria-label="Tap tray to roll dice"></div>
       <div class="tray-hint">TAP TRAY TO THROW!</div>
     </div>
-    <div class="total-box">TOTAL: <span id="total">0</span></div>
+    <div class="total-box" id="totalBox">TOTAL: <span id="total">0</span></div>
   </div>
 
   <script>
@@ -238,13 +255,15 @@
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     })();
 
-    // 2. Dice Rolling Logic with Dot Pips
+    // 2. Dice Rolling Logic with Tumble Animation & Face Cycling
     const tray = document.getElementById('tray');
     const totalEl = document.getElementById('total');
+    const totalBox = document.getElementById('totalBox');
     const countSelect = document.getElementById('count');
     const sidesSelect = document.getElementById('sides');
 
     const colors = ['#ff7eb3', '#7afcff', '#feff9c', '#ff65a3', '#a78bfa', '#6ee7b7', '#fda4af'];
+    let activeTimers = [];
 
     // 3x3 grid indices (0 to 8) for standard pip layouts
     const pipLayouts = {
@@ -257,6 +276,7 @@
     };
 
     function renderDieFace(die, value, sides) {
+      die.innerHTML = '';
       if (sides <= 6 && pipLayouts[value]) {
         die.classList.add('pips');
         const activeCells = pipLayouts[value];
@@ -268,31 +288,68 @@
           die.appendChild(slot);
         }
       } else {
+        die.classList.remove('pips');
         die.textContent = value;
       }
     }
 
     function rollDice() {
+      // Clear any pending face-shuffle timers from a rapid previous tap
+      activeTimers.forEach((id) => clearTimeout(id));
+      activeTimers = [];
+
       const count = parseInt(countSelect.value, 10) || 1;
       const sides = parseInt(sidesSelect.value, 10);
 
       tray.innerHTML = '';
+      totalEl.textContent = '•••';
       let sum = 0;
 
       for (let i = 0; i < count; i++) {
-        const value = Math.floor(Math.random() * sides) + 1;
-        sum += value;
+        const finalValue = Math.floor(Math.random() * sides) + 1;
+        sum += finalValue;
 
         const die = document.createElement('div');
-        die.className = 'die pop';
-        renderDieFace(die, value, sides);
+        die.className = 'die tumble';
         die.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+        // Randomize throw direction, spin, and final resting tilt
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        die.style.setProperty('--start-x', `${dir * (18 + Math.floor(Math.random() * 24))}px`);
+        die.style.setProperty('--spin-start', `${dir * (180 + Math.floor(Math.random() * 140))}deg`);
         die.style.setProperty('--tilt', `${Math.floor(Math.random() * 14) - 7}deg`);
-        die.style.animationDelay = `${i * 0.04}s`;
+
+        const delayMs = i * 35;
+        die.style.animationDelay = `${delayMs}ms`;
+
+        // Rapidly cycle intermediate faces while tumbling before locking onto finalValue
+        const shuffleSteps = 5;
+        const stepInterval = 75;
+        for (let step = 0; step < shuffleSteps; step++) {
+          const timerId = setTimeout(() => {
+            const tempVal = Math.floor(Math.random() * sides) + 1;
+            renderDieFace(die, tempVal, sides);
+          }, delayMs + step * stepInterval);
+          activeTimers.push(timerId);
+        }
+
+        const settleTimerId = setTimeout(() => {
+          renderDieFace(die, finalValue, sides);
+        }, delayMs + shuffleSteps * stepInterval);
+        activeTimers.push(settleTimerId);
+
         tray.appendChild(die);
       }
 
-      totalEl.textContent = sum;
+      // Reveal final total with a playful pop once dice finish landing
+      const totalDelay = (count - 1) * 35 + 460;
+      const totalTimerId = setTimeout(() => {
+        totalEl.textContent = sum;
+        totalBox.classList.remove('bump');
+        void totalBox.offsetWidth;
+        totalBox.classList.add('bump');
+      }, totalDelay);
+      activeTimers.push(totalTimerId);
     }
 
     tray.addEventListener('click', rollDice);
@@ -303,7 +360,7 @@
       }
     });
 
-    // Also roll immediately when changing dice count or type
+    // Roll immediately when changing dice count or type
     countSelect.addEventListener('change', rollDice);
     sidesSelect.addEventListener('change', rollDice);
 
