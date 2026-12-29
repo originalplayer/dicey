@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cartoon-dice-v9';
+const CACHE_NAME = 'cartoon-dice-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -26,15 +26,24 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first strategy: always fetch fresh updates when online, fallback to cache offline
+// Stale-while-revalidate: serve cached files instantaneously, fetch fresh updates in background
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return response;
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cachedResponse) => {
+        const fetchPromise = fetch(event.request, { cache: 'no-store' })
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              cache.put(event.request, networkResponse.clone());
+            }
+            return networkResponse;
+          })
+          .catch(() => cachedResponse);
+
+        return cachedResponse || fetchPromise;
       })
-      .catch(() => caches.match(event.request))
+    )
   );
 });

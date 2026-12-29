@@ -211,33 +211,7 @@
   </div>
 
   <script>
-    // 1. Generate 180x180 PNG from inline SVG for iOS Home Screen
-    (function generateAppleTouchIcon() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 512 512">
-        <rect width="512" height="512" fill="#fde047"/>
-        <g transform="rotate(-8 256 256)">
-          <rect x="96" y="108" width="320" height="320" rx="64" fill="#1e1b4b"/>
-          <rect x="96" y="88" width="320" height="320" rx="64" fill="#ff7eb3" stroke="#1e1b4b" stroke-width="20"/>
-          <ellipse cx="165" cy="140" rx="36" ry="16" transform="rotate(-25 165 140)" fill="#ffffff" opacity="0.85"/>
-          <circle cx="176" cy="168" r="26" fill="#1e1b4b"/>
-          <circle cx="336" cy="168" r="26" fill="#1e1b4b"/>
-          <circle cx="256" cy="248" r="26" fill="#1e1b4b"/>
-          <circle cx="176" cy="328" r="26" fill="#1e1b4b"/>
-          <circle cx="336" cy="328" r="26" fill="#1e1b4b"/>
-        </g>
-      </svg>`;
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 180;
-        canvas.height = 180;
-        canvas.getContext('2d').drawImage(img, 0, 0);
-        document.getElementById('apple-icon').href = canvas.toDataURL('image/png');
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    })();
-
-    // 2. Dice Rolling Logic with Tumble Animation & Face Cycling
+    // 1. Dice Rolling Logic with Tumble Animation & Face Cycling
     const tray = document.getElementById('tray');
     const totalEl = document.getElementById('total');
     const totalBox = document.getElementById('totalBox');
@@ -276,7 +250,6 @@
     }
 
     function rollDice() {
-      // Clear any pending face-shuffle timers from a rapid previous tap
       activeTimers.forEach((id) => clearTimeout(id));
       activeTimers = [];
 
@@ -295,7 +268,6 @@
         die.className = 'die tumble';
         die.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
 
-        // Randomize throw direction, spin, and final resting tilt
         const dir = Math.random() < 0.5 ? -1 : 1;
         die.style.setProperty('--start-x', `${dir * (18 + Math.floor(Math.random() * 24))}px`);
         die.style.setProperty('--spin-start', `${dir * (180 + Math.floor(Math.random() * 140))}deg`);
@@ -304,7 +276,6 @@
         const delayMs = i * 35;
         die.style.animationDelay = `${delayMs}ms`;
 
-        // Rapidly cycle intermediate faces while tumbling before locking onto finalValue
         const shuffleSteps = 5;
         const stepInterval = 75;
         for (let step = 0; step < shuffleSteps; step++) {
@@ -323,7 +294,6 @@
         tray.appendChild(die);
       }
 
-      // Reveal final total with a playful pop once dice finish landing
       const totalDelay = (count - 1) * 35 + 460;
       const totalTimerId = setTimeout(() => {
         totalEl.textContent = sum;
@@ -342,18 +312,69 @@
       }
     });
 
-    // Roll immediately when changing dice count or type
     countSelect.addEventListener('change', rollDice);
     sidesSelect.addEventListener('change', rollDice);
 
     // Initial roll on load
     rollDice();
 
-    // 3. Register Service Worker for Offline PWA Support
-    if ('serviceWorker' in navigator) {
+    // 2. Defer iOS Home Screen Icon generation until browser is idle (prevents startup lag on Mac/Desktop)
+    function generateAppleTouchIcon() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isIOS) return;
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 512 512">
+        <rect width="512" height="512" fill="#fde047"/>
+        <g transform="rotate(-8 256 256)">
+          <rect x="96" y="108" width="320" height="320" rx="64" fill="#1e1b4b"/>
+          <rect x="96" y="88" width="320" height="320" rx="64" fill="#ff7eb3" stroke="#1e1b4b" stroke-width="20"/>
+          <ellipse cx="165" cy="140" rx="36" ry="16" transform="rotate(-25 165 140)" fill="#ffffff" opacity="0.85"/>
+          <circle cx="176" cy="168" r="26" fill="#1e1b4b"/>
+          <circle cx="336" cy="168" r="26" fill="#1e1b4b"/>
+          <circle cx="256" cy="248" r="26" fill="#1e1b4b"/>
+          <circle cx="176" cy="328" r="26" fill="#1e1b4b"/>
+          <circle cx="336" cy="328" r="26" fill="#1e1b4b"/>
+        </g>
+      </svg>`;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        document.getElementById('apple-icon').href = canvas.toDataURL('image/png');
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(generateAppleTouchIcon);
+    } else {
+      setTimeout(generateAppleTouchIcon, 300);
+    }
+
+    // 3. Register Service Worker with Cache-Busting & Auto-Reload on Update
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-          .then((reg) => reg.update())
+        navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update();
+            // Check for updates whenever the iOS PWA returns to the foreground
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') {
+                reg.update();
+              }
+            });
+          })
           .catch((err) => console.error('SW registration failed:', err));
       });
     }
