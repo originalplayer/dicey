@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cartoon-dice-v8';
+const CACHE_NAME = 'cartoon-dice-v9';
 const ASSETS = [
   './',
   './index.html',

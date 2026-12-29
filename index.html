@@ -72,21 +72,18 @@
       color: #1e1b4b;
       cursor: pointer;
     }
-    .tray-wrapper {
-      position: relative;
-      margin-bottom: 1.5rem;
-    }
     .tray {
       display: flex;
       flex-wrap: wrap;
       gap: 0.9rem;
       justify-content: center;
-      min-height: 136px;
+      min-height: 120px;
       align-items: center;
       background: #f8fafc;
       border: 4px dashed #94a3b8;
       border-radius: 20px;
-      padding: 1.25rem 1.25rem 2rem;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
       cursor: pointer;
       transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
       overflow: hidden;
@@ -98,18 +95,6 @@
     .tray:active {
       transform: scale(0.985);
       background: #e2e8f0;
-    }
-    .tray-hint {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #64748b;
-      letter-spacing: 0.5px;
-      pointer-events: none;
-      white-space: nowrap;
     }
     .die {
       width: 68px;
@@ -221,10 +206,7 @@
         <option value="100">D100</option>
       </select>
     </div>
-    <div class="tray-wrapper">
-      <div class="tray" id="tray" role="button" tabindex="0" aria-label="Tap tray to roll dice"></div>
-      <div class="tray-hint">TAP TRAY TO THROW!</div>
-    </div>
+    <div class="tray" id="tray" role="button" tabindex="0" aria-label="Tap tray to roll dice"></div>
     <div class="total-box" id="totalBox">TOTAL: <span id="total">0</span></div>
   </div>
 
